@@ -1,0 +1,25 @@
+name: CAL FIRE data audit
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/cal-fire-audit.yml', 'src/audit_cal_fire.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install geopandas pandas
+      - run: |
+          mkdir -p artifacts
+          curl --fail --location --retry 3 --max-time 300 'https://gis.data.cnra.ca.gov/api/download/v1/items/c3c10388e3b24cec8a954ba10458039d/shapefile?layers=0' -o artifacts/perimeters.zip
+          python src/audit_cal_fire.py artifacts/perimeters.zip > artifacts/audit.json
+          cat artifacts/audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cal-fire-audit
+          path: artifacts/audit.json
