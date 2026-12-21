@@ -1,0 +1,29 @@
+name: Daily wildfire benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths: ['src/build_daily.py','src/train_daily.py','.github/workflows/daily-benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install geopandas pandas numpy requests scikit-learn
+      - run: |
+          mkdir -p artifacts
+          curl --fail --location --retry 3 --max-time 300 'https://gis.data.cnra.ca.gov/api/download/v1/items/c3c10388e3b24cec8a954ba10458039d/shapefile?layers=0' -o artifacts/perimeters.zip
+          python src/build_daily.py artifacts/perimeters.zip artifacts/daily.csv | tee artifacts/build.json
+          python src/train_daily.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-benchmark
+          path: |
+            artifacts/*.json
+            artifacts/*.csv
