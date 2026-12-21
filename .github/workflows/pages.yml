@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -19,6 +20,24 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-benchmark
+          run-id: 50884565167
+          github-token: ${{ github.token }}
+          path: benchmark
+      - run: |
+          python - <<'PY'
+          import json, pathlib
+          p=next(pathlib.Path('benchmark').rglob('curves.json'))
+          curves=json.loads(p.read_text())
+          assert len(curves)==3
+          for c in curves.values():
+              for x,y in [('fpr','tpr'),('recall','precision')]:
+                  assert len(c[x])==len(c[y]) and len(c[x])>2
+                  assert all(0<=v<=1 for v in c[x]+c[y])
+          pathlib.Path('site/curves.json').write_text(json.dumps(curves))
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
