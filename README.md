@@ -15,7 +15,7 @@ Retrospective next-day statewide recorded wildfire perimeter alarm-day classific
 | Weather logistic | .8588 | .7981 | .1546 |
 | Gradient boosting | .8565 | .8119 | .1583 |
 
-Weather adds modest discrimination beyond seasonality. Boosting leads on AP; logistic leads on Brier and ROC-AUC. AP is not accuracy. Curve coordinates are being generated in a subsequent run.
+Weather adds modest discrimination beyond seasonality. Boosting leads on AP; logistic leads on Brier and ROC-AUC. AP is not accuracy. Measured curve generation passed: [run](https://github.com/brianpaulotzky/WILDFIRE-V2-Geospatial-Intelligence/actions/runs/50884565167) · [curve artifact](https://github.com/brianpaulotzky/WILDFIRE-V2-Geospatial-Intelligence/actions/runs/50884565167/artifacts/17473913055). Pages publication is configured to validate and include these coordinates.
 
 ## Limitations and next steps
 Perimeters are not ignition points; records are not necessarily unique incidents. Missing records do not establish absence. Audit found 408 invalid geometries and 5,384 alarm dates in 1899. Five-city mean weather is not statewide gridded coverage; reanalysis is retrospective and may not be available at prediction time. Regional modeling will use explicitly labeled perimeter-associated regions, not inferred ignition locations. Independent spatial validation and operational forecast evaluation remain pending.
