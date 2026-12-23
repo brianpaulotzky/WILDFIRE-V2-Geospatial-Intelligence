@@ -26,6 +26,15 @@ jobs:
           run-id: 50884565167
           github-token: ${{ github.token }}
           path: benchmark
+      - name: Generate observation sample
+        run: |
+          python - <<'PY'
+          import csv,json,random,pathlib
+          p=next(pathlib.Path('benchmark').rglob('features.csv'))
+          r=[v for v in csv.DictReader(p.open()) if '2022'<=v['date'][:4]<='2025']
+          r=random.Random(42).sample(r,min(500,len(r)))
+          json.dump([[float(v['temperature_2m_max_1']),float(v['wind_speed_10m_max_1']),v['date']+' recorded event='+v['recorded_event']] for v in r],open('site/portfolio-sample.json','w'))
+          PY
       - run: |
           python - <<'PY'
           import json, pathlib
@@ -52,6 +61,7 @@ jobs:
               b=p.chromium.launch()
               page=b.new_page()
               page.goto('http://localhost:8765',wait_until='networkidle')
+              page.wait_for_selector('#portfolio-points circle', timeout=60000)
               page.wait_for_selector('#curve-plot polyline')
               assert page.locator('#curve-plot polyline').count()==3
               page.select_option('#curve-type','pr')
